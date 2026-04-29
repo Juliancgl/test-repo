@@ -13,6 +13,18 @@ const app = express();
 // Public API: initialize Express app with JSON support and database setup.
 app.use(express.json());
 
+// Simple CORS middleware allowing the frontend dev server to call the API
+app.use((req, res, next) => {
+  // Allow the React dev server origin (change to specific origin in production)
+  res.header('Access-Control-Allow-Origin', process.env.CORS_ORIGIN || 'http://localhost:3000');
+  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept');
+  res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(204);
+  }
+  next();
+});
+
 initializeDatabase();
 
 // Health check endpoint
