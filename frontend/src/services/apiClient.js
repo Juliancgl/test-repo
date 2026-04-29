@@ -3,7 +3,8 @@
  * All requests include proper error handling and response validation
  */
 
-const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:3000';
+// Use environment override when provided; default to backend port 3001
+const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:3001';
 
 /**
  * Public API: getBooks retrieves all books from the API
