@@ -1,5 +1,12 @@
 const express = require('express');
 const { initializeDatabase } = require('./utils/dbConnection');
+const errorHandler = require('./middleware/errorHandler');
+const {
+  getBooks,
+  postBook,
+  putBookRating,
+  putBookStatus
+} = require('./controllers/booksController');
 
 const app = express();
 
@@ -8,15 +15,36 @@ app.use(express.json());
 
 initializeDatabase();
 
+// Health check endpoint
 app.get('/', (req, res) => {
   res.status(200).json({ message: 'GloberBooks API is running' });
 });
 
+// Books API routes
+app.get('/api/v1/books', getBooks);
+app.post('/api/v1/books', postBook);
+app.put('/api/v1/books/:id/rating', putBookRating);
+app.put('/api/v1/books/:id/status', putBookStatus);
+
+// 404 handler for undefined routes
+app.use((req, res) => {
+  res.status(404).json({
+    error: 'Endpoint not found',
+    code: 'NOT_FOUND',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// Error handling middleware (must be last)
+app.use(errorHandler);
+
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-  // eslint-disable-next-line no-console
-  console.log(`Server is running on port ${PORT}`);
-});
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(PORT, () => {
+    // eslint-disable-next-line no-console
+    console.log(`Server is running on port ${PORT}`);
+  });
+}
 
 module.exports = app;
