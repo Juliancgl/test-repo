@@ -180,3 +180,102 @@ git commit -m "docs(readme): añadir README en español"
 ---
 
 Si quieres que incluya ejemplos de peticiones `curl` o que haga el commit por ti, dime y lo hago.
+ 
+## Ejemplos de peticiones (curl)
+
+- Obtener todos los libros:
+
+```bash
+curl -sS "http://localhost:3000/api/v1/books" | jq '.'
+```
+
+- Obtener libros filtrados por estado (ej. `unread`):
+
+```bash
+curl -sS "http://localhost:3000/api/v1/books?status=unread" | jq '.'
+```
+
+- Crear un libro (POST):
+
+```bash
+curl -sS -X POST "http://localhost:3000/api/v1/books" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Clean Code","author":"Robert C. Martin","status":"unread"}' | jq '.'
+```
+
+- Actualizar la puntuación de un libro completado (PUT):
+
+```bash
+curl -sS -X PUT "http://localhost:3000/api/v1/books/<BOOK_ID>/rating" \
+  -H "Content-Type: application/json" \
+  -d '{"rating":5}' | jq '.'
+```
+
+- Cambiar el estado de un libro (PUT):
+
+```bash
+curl -sS -X PUT "http://localhost:3000/api/v1/books/<BOOK_ID>/status" \
+  -H "Content-Type: application/json" \
+  -d '{"status":"completed"}' | jq '.'
+```
+
+Reemplaza `<BOOK_ID>` por el `id` recibido al crear el recurso.
+
+## Instrucciones de pruebas (detallado)
+
+- Ejecutar toda la suite (unitarias + integración) y generar cobertura:
+
+```bash
+npm test -- --coverage
+```
+
+- Ejecutar sólo tests unitarios:
+
+```bash
+npx jest "tests/unit" --runInBand
+```
+
+- Ejecutar un archivo de test específico:
+
+```bash
+npx jest tests/unit/bookService.test.js --runInBand
+```
+
+- Ejecutar sólo tests de integración:
+
+```bash
+npx jest "tests/integration" --runInBand
+```
+
+- Reporte de cobertura:
+  - HTML está en `coverage/lcov-report/index.html` después de ejecutar `--coverage`.
+
+Consejos:
+- Si los tests que tocan la base de datos fallan localmente, revisa `process.env.DB_PATH` o elimina `database/globerbooks.db` para regenerarla.
+
+## Estructura y archivos clave (más detalle)
+
+- `src/app.js`: arranca y configura Express, registra rutas y middlewares.
+- `src/controllers/booksController.js`: handlers HTTP para `/api/v1/books`.
+- `src/services/bookService.js`: lógica de negocio (validaciones, reglas, coordinación con repositorio).
+- `src/data/bookRepository.js`: consultas SQL parametrizadas hacia SQLite.
+- `src/models/bookModel.js`: esquema Joi y función `validateBook`.
+- `src/utils/dbConnection.js`: inicializa SQLite; usa `:memory:` cuando `NODE_ENV=test`.
+- `src/middleware/errorHandler.js`: formato de errores uniforme `{ error, code, timestamp }`.
+- `database/schema.sql`: DDL para la tabla `books` e índices.
+- `tests/unit/` y `tests/integration/`: pruebas unitarias y de integración (Jest + Supertest).
+- `frontend/`: aplicación React con componentes `BookForm` y `BookList`.
+
+## Resumen de Guías de Desarrollo
+
+- Estilo de código: `camelCase` para funciones/variables, `PascalCase` para clases.
+- Límites: funciones < 50 líneas, archivos < 300 líneas cuando sea posible.
+- Tests: patrón AAA (Arrange/Act/Assert). Cobertura mínima: 80% para la lógica de negocio.
+- Validación: usar Joi para validar y sanitizar entradas. No confiar en datos del cliente.
+- Errores: responder siempre con JSON `{ error, code, timestamp }` y códigos HTTP apropiados.
+- Seguridad: consultas parametrizadas (prevent SQL injection), evitar exponer trazas de error en producción.
+- Commits: mensajes descriptivos tipo `feat(...)`, `fix(...)`, `chore(...)`, `docs(...)`.
+
+---
+
+He completado la documentación principal del proyecto. Si quieres que añada un changelog, ejemplos con `httpie`, o traduzca el README al inglés además del español, lo hago a continuación.
