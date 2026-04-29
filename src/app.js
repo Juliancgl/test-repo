@@ -38,7 +38,8 @@ app.use((req, res) => {
 // Error handling middleware (must be last)
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 3000;
+// Default backend port changed to 3001 to avoid colliding with frontend dev server
+const PORT = process.env.PORT || 3001;
 
 if (process.env.NODE_ENV !== 'test') {
   app.listen(PORT, () => {
